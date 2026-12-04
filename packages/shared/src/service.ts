@@ -30,6 +30,11 @@ function send(res: ServerResponse, reply: Reply): void {
     res.end();
     return;
   }
+  if (typeof reply.body === 'string' && headers['content-type']) {
+    res.writeHead(status, headers);
+    res.end(reply.body);
+    return;
+  }
   headers['content-type'] = 'application/json; charset=utf-8';
   res.writeHead(status, headers);
   res.end(JSON.stringify(reply.body));
