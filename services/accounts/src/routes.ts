@@ -11,12 +11,13 @@ import {
 } from '../../../packages/shared/src/index.ts';
 import type { AccountsConfig } from './config.ts';
 import { registerProfileRoutes } from './profiles.ts';
+import { registerTestHooks } from './test-hooks.ts';
 import { authenticate, createUser, issueToken, listProfiles, requireUser } from './auth.ts';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 
-export function buildRouter(db: DatabaseSync, _config: AccountsConfig): Router {
+export function buildRouter(db: DatabaseSync, config: AccountsConfig): Router {
   const router = new Router();
 
   router.get('/health', () => ok({ status: 'ok', service: 'accounts' }));
@@ -55,6 +56,7 @@ export function buildRouter(db: DatabaseSync, _config: AccountsConfig): Router {
   });
 
   registerProfileRoutes(router, db);
+  if (config.testHooks) registerTestHooks(router, db);
 
   return router;
 }
