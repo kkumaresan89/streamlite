@@ -317,3 +317,9 @@ select {
 .player-wrap h1 {
   font-size: 22px;
 }
+
+/* When a poster image is showing it already has the title painted on it: hide the duplicate label
+   (kept in the DOM for tests/screen readers). If the image fails, no <img> exists and the label shows. */
+.title-art > img ~ span {
+  opacity: 0;
+}

@@ -1,3 +1,4 @@
+import { Poster } from '../components/Poster';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
@@ -60,7 +61,9 @@ export function TitlePage() {
   return (
     <article data-testid="title-page" data-title-id={t.id}>
       <div className="title-hero">
-        <div className="title-art" style={{ background: t.artColor }} />
+        <div className="title-art" style={{ background: t.artColor, position: 'relative', overflow: 'hidden' }}>
+          <Poster src={t.imageUrl} color={t.artColor} alt={`${t.name} poster`} />
+        </div>
         <div>
           <h1 data-testid="title-name">{t.name}</h1>
           <p className="title-meta">
