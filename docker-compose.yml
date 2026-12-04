@@ -1,0 +1,81 @@
+name: streamlite
+
+x-healthcheck: &healthcheck
+  interval: 5s
+  timeout: 3s
+  retries: 12
+  start_period: 5s
+
+services:
+  catalog:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: catalog
+    environment:
+      PORT: "4001"
+      TEST_HOOKS: ${TEST_HOOKS:-1}
+      CATALOG_LATENCY_MS: ${CATALOG_LATENCY_MS:-0-1200}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "4001:4001"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:4001/health"]
+
+  accounts:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: accounts
+    environment:
+      PORT: "4002"
+      TEST_HOOKS: ${TEST_HOOKS:-1}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "4002:4002"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:4002/health"]
+
+  playback:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE: playback
+    environment:
+      PORT: "4003"
+      TEST_HOOKS: ${TEST_HOOKS:-1}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CATALOG_URL: http://catalog:4001
+      ACCOUNTS_URL: http://accounts:4002
+      CATALOG_TIMEOUT_MS: ${CATALOG_TIMEOUT_MS:-1000}
+    ports:
+      - "4003:4003"
+    depends_on:
+      catalog:
+        condition: service_healthy
+      accounts:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:4003/health"]
+
+  web:
+    build:
+      context: apps/web
+    ports:
+      - "8080:8080"
+    depends_on:
+      catalog:
+        condition: service_healthy
+      accounts:
+        condition: service_healthy
+      playback:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/healthz"]
