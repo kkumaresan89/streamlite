@@ -22,6 +22,15 @@ const SCHEMA = `
     kind TEXT NOT NULL CHECK (kind IN ('adult', 'kids')),
     created_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS watchlist (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    title_id TEXT NOT NULL,
+    added_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_watchlist_profile ON watchlist(profile_id);
 `;
 
 export function openDb(path: string): DatabaseSync {
@@ -32,5 +41,5 @@ export function openDb(path: string): DatabaseSync {
 }
 
 export function clearAll(db: DatabaseSync): void {
-  db.exec('DELETE FROM tokens; DELETE FROM profiles; DELETE FROM users;');
+  db.exec('DELETE FROM watchlist; DELETE FROM tokens; DELETE FROM profiles; DELETE FROM users;');
 }

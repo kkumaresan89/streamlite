@@ -10,6 +10,7 @@ import {
   Router,
 } from '../../../packages/shared/src/index.ts';
 import type { AccountsConfig } from './config.ts';
+import { registerProfileRoutes } from './profiles.ts';
 import { authenticate, createUser, issueToken, listProfiles, requireUser } from './auth.ts';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -52,6 +53,8 @@ export function buildRouter(db: DatabaseSync, _config: AccountsConfig): Router {
     const user = requireUser(db, ctx);
     return ok({ user, profiles: listProfiles(db, user.id) });
   });
+
+  registerProfileRoutes(router, db);
 
   return router;
 }
