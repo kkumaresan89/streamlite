@@ -15,6 +15,7 @@ import type { AccountsClient, CatalogClient } from './clients.ts';
 import type { PlaybackConfig } from './config.ts';
 import { continueWatching, getProgress, markComplete, recordPosition, upsertProgress } from './progress.ts';
 import type { Progress } from './progress.ts';
+import { registerTestHooks } from './test-hooks.ts';
 
 export const HEARTBEAT_INTERVAL_SEC = 5;
 
@@ -62,7 +63,7 @@ function progressView(p: Progress) {
 }
 
 export function buildRouter(deps: Deps): Router {
-  const { db, accounts, catalog } = deps;
+  const { db, accounts, catalog, config } = deps;
   const router = new Router();
 
   router.get('/health', () => ok({ status: 'ok', service: 'playback' }));
@@ -129,6 +130,8 @@ export function buildRouter(deps: Deps): Router {
     await accounts.getProfile(profileId, token, ctx.requestId);
     return ok({ profileId, items: continueWatching(db, profileId).map(progressView) });
   });
+
+  if (config.testHooks) registerTestHooks(router, db);
 
   return router;
 }
