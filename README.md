@@ -9,8 +9,20 @@ learning, experimenting with test automation, or trying out developer tooling.
 
 ## Quick start
 
-You need **Node 22.18 or newer** (the services run TypeScript directly through Node's type stripping) and,
-for the containerised setup, **Docker** with Compose v2.
+You need:
+
+| Tool | Version | Needed for |
+|---|---|---|
+| [Node.js](https://nodejs.org) | **22.18 or newer** (`.nvmrc` says 22) | everything; the services run TypeScript directly through Node's type stripping |
+| [Docker](https://docs.docker.com/get-docker/) with Compose v2 | any recent version | Option A only |
+| Git | any | cloning the repo |
+
+Check your versions with `node -v` and `docker compose version`.
+
+```bash
+git clone <this repository's URL>
+cd streamlite
+```
 
 ### Option A: Docker Compose
 
@@ -32,6 +44,19 @@ Open <http://localhost:5173>. `npm run dev:services` starts only the three backe
 
 Both options start with an empty accounts database and a freshly seeded catalog. Data lives in memory and is
 gone when a service restarts.
+
+**There is no default login.** Choose "Sign up" in the app and register with any email and password
+(for example `me@example.com` and `password123`). You get an adult profile and can add a kids profile afterwards.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `node:sqlite` or "unknown file extension .ts" errors | Your Node is too old. Install Node 22.18+ (`nvm install 22 && nvm use 22`). |
+| "port is already in use" (4001-4003, 5173 or 8080) | Stop whatever uses it, or stop the other StreamLite setup. Find it with `lsof -i :8080`. |
+| `docker compose` is not a command | Install Docker Compose v2, or use Docker Desktop, Colima or OrbStack. |
+| The web page loads but shows errors | The services are not running. Use `docker compose ps` (Option A) or check the `npm run dev` output (Option B). |
+| First Docker build is slow | Normal. Later builds reuse the cache. |
 
 ## Architecture
 
@@ -77,7 +102,8 @@ The catalog has 30 titles: 26 movies and 4 series, rated G, PG, PG-13, R or TV-M
 and password and get a bearer token plus a default adult profile; they can add kids profiles, which are
 limited to G and PG. Home is a set of rows (Trending, New, then one row per genre) filtered by the active
 profile's rating. Playback checks that the profile may watch the title, then the player sends a heartbeat with
-its position every 5 seconds. Unfinished titles appear in a Continue Watching row.
+its position every 5 seconds. Unfinished titles appear in a Continue Watching row. Every title has a poster that
+the catalog generates as an SVG image, so no image files are needed.
 
 ## API overview
 
@@ -90,6 +116,7 @@ Authenticated endpoints expect `Authorization: Bearer <token>`.
 | catalog | `GET /search?q=harbor` | title search |
 | catalog | `GET /titles`, `GET /titles/:id` | list (`?genre=`, `?type=`), detail with seasons |
 | catalog | `GET /titles/:id/episodes?season=1`, `GET /episodes/:id` | episodes |
+| catalog | `GET /titles/:id/poster.svg` | generated poster image (also given as `imageUrl` on each title) |
 | accounts | `POST /register`, `POST /login`, `POST /logout`, `GET /me` | auth |
 | accounts | `GET /profiles`, `POST /profiles`, `GET /profiles/:id` | profiles (`kind`: `adult` or `kids`) |
 | accounts | `GET`, `POST /profiles/:id/watchlist`, `DELETE /profiles/:id/watchlist/:titleId` | watchlist |
