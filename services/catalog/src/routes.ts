@@ -1,12 +1,27 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { HttpError, ok, Router } from '../../../packages/shared/src/index.ts';
+import { HttpError, isRating, ok, Router } from '../../../packages/shared/src/index.ts';
 import type { CatalogConfig } from './config.ts';
-import { getEpisode, getTitle, listEpisodes, listTitles } from './repo.ts';
+import { getEpisode, getTitle, homeRows, listEpisodes, listTitles, searchTitles } from './repo.ts';
 
 export function buildRouter(db: DatabaseSync, _config: CatalogConfig): Router {
   const router = new Router();
 
   router.get('/health', () => ok({ status: 'ok', service: 'catalog' }));
+
+  router.get('/home', (ctx) => {
+    const maxRating = ctx.query.get('maxRating') ?? undefined;
+    if (maxRating !== undefined && !isRating(maxRating)) {
+      throw new HttpError(400, 'validation_error', `Unknown rating "${maxRating}"`);
+    }
+    return ok({ rows: homeRows(db, maxRating) });
+  });
+
+  router.get('/search', (ctx) => {
+    const query = ctx.query.get('q') ?? '';
+    const limit = Math.min(Number(ctx.query.get('limit') ?? 20) || 20, 50);
+    const results = searchTitles(db, query, limit);
+    return ok({ query, count: results.length, results });
+  });
 
   router.get('/titles', (ctx) => {
     const genre = ctx.query.get('genre');
