@@ -1,9 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { HttpError, isRating, ok, Router } from '../../../packages/shared/src/index.ts';
 import type { CatalogConfig } from './config.ts';
+import { registerTestHooks } from './test-hooks.ts';
 import { getEpisode, getTitle, homeRows, listEpisodes, listTitles, searchTitles } from './repo.ts';
 
-export function buildRouter(db: DatabaseSync, _config: CatalogConfig): Router {
+export function buildRouter(db: DatabaseSync, config: CatalogConfig): Router {
   const router = new Router();
 
   router.get('/health', () => ok({ status: 'ok', service: 'catalog' }));
@@ -58,6 +59,8 @@ export function buildRouter(db: DatabaseSync, _config: CatalogConfig): Router {
       title: title ? { id: title.id, name: title.name, rating: title.rating } : null,
     });
   });
+
+  if (config.testHooks) registerTestHooks(router, db);
 
   return router;
 }

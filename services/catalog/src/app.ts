@@ -4,6 +4,7 @@ import { createLogger, createService } from '../../../packages/shared/src/index.
 import type { Logger } from '../../../packages/shared/src/index.ts';
 import type { CatalogConfig } from './config.ts';
 import { openDb, seed } from './db.ts';
+import { latencyMiddleware } from './latency.ts';
 import { buildRouter } from './routes.ts';
 import { seedData } from './seed-data.ts';
 
@@ -19,7 +20,7 @@ export function createCatalogApp(config: CatalogConfig, log = createLogger('cata
   if (count.n === 0) seed(db, seedData);
 
   const router = buildRouter(db, config);
-  const server = createService({ name: 'catalog', router, log });
+  const server = createService({ name: 'catalog', router, log, before: latencyMiddleware(config.latencyMs) });
   server.on('close', () => db.close());
   return { server, db, log };
 }
