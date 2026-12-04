@@ -16,7 +16,11 @@
     "services/playback"
   ],
   "scripts": {
-    "test:api": "node --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"services/*/test/*.test.ts\""
+    "dev": "node scripts/dev.ts",
+    "dev:services": "node scripts/dev.ts --services-only",
+    "build": "npm run build --workspace @streamlite/web",
+    "test:api": "node --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"services/*/test/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspace @streamlite/web"
   },
   "devDependencies": {
     "@types/node": "22.10.2",
