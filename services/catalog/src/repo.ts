@@ -18,6 +18,7 @@ function toTitle(row: Row): Title {
     popularity: row.popularity as number,
     addedAt: row.added_at as string,
     artColor: row.art_color as string,
+    imageUrl: `/api/catalog/titles/${row.id as string}/poster.svg`,
   };
 }
 

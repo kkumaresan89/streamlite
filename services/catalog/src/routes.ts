@@ -4,6 +4,28 @@ import type { CatalogConfig } from './config.ts';
 import { registerTestHooks } from './test-hooks.ts';
 import { getEpisode, getTitle, homeRows, listEpisodes, listTitles, searchTitles } from './repo.ts';
 
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+// Generated poster: colour gradient, big initials, title and year. No external files needed.
+function posterSvg(name: string, year: number, genre: string, color: string): string {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+  const words = name.split(' ');
+  const lines: string[] = [];
+  let line = '';
+  for (const w of words) {
+    if ((line + ' ' + w).trim().length > 16) { lines.push(line.trim()); line = w; } else line += ' ' + w;
+  }
+  if (line.trim()) lines.push(line.trim());
+  const text = lines.slice(0, 3).map((l, i) => `<tspan x="24" dy="${i === 0 ? 0 : 30}">${esc(l)}</tspan>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" role="img" aria-label="${esc(name)} poster">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${esc(color)}"/><stop offset="1" stop-color="#0b0d11"/></linearGradient></defs>
+<rect width="300" height="450" fill="url(#g)"/>
+<text x="150" y="190" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="110" font-weight="800" fill="#fff" fill-opacity="0.25">${esc(initials)}</text>
+<text x="24" y="360" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#fff">${text}</text>
+<text x="24" y="425" font-family="Helvetica,Arial,sans-serif" font-size="15" fill="#fff" fill-opacity="0.8">${esc(String(year))}  ·  ${esc(genre)}</text>
+</svg>`;
+}
+
 export function buildRouter(db: DatabaseSync, config: CatalogConfig): Router {
   const router = new Router();
 
@@ -37,6 +59,16 @@ export function buildRouter(db: DatabaseSync, config: CatalogConfig): Router {
     const title = getTitle(db, ctx.params.id);
     if (!title) throw new HttpError(404, 'title_not_found', `No title with id ${ctx.params.id}`);
     return ok(title);
+  });
+
+  router.get('/titles/:id/poster.svg', (ctx) => {
+    const title = getTitle(db, ctx.params.id);
+    if (!title) throw new HttpError(404, 'title_not_found', `No title with id ${ctx.params.id}`);
+    return {
+      status: 200,
+      headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'no-cache' },
+      body: posterSvg(title.name, title.year, title.genres[0] ?? '', title.artColor),
+    };
   });
 
   router.get('/titles/:id/episodes', (ctx) => {

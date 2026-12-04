@@ -14,6 +14,7 @@ export interface Title {
   popularity: number;
   addedAt: string;
   artColor: string;
+  imageUrl?: string;
 }
 
 export interface Season {
