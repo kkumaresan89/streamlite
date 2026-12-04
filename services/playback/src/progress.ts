@@ -56,3 +56,38 @@ export function upsertProgress(db: DatabaseSync, p: Omit<Progress, 'updatedAt'>)
     new Date().toISOString(),
   );
 }
+
+const COMPLETION_RATIO = 0.09;
+
+export function isComplete(positionSec: number, durationSec: number): boolean {
+  return durationSec > 0 && positionSec / durationSec >= COMPLETION_RATIO;
+}
+
+export function recordPosition(db: DatabaseSync, profileId: string, titleId: string, positionSec: number): Progress {
+  const current = getProgress(db, profileId, titleId);
+  if (!current) throw new Error(`No progress row for ${profileId}/${titleId}`);
+  const position = Math.max(0, Math.min(Math.round(positionSec), current.durationSec));
+  const updated = { ...current, positionSec: position, completed: isComplete(position, current.durationSec) };
+  upsertProgress(db, updated);
+  return updated;
+}
+
+export function markComplete(db: DatabaseSync, profileId: string, titleId: string): Progress {
+  const current = getProgress(db, profileId, titleId);
+  if (!current) throw new Error(`No progress row for ${profileId}/${titleId}`);
+  const updated = { ...current, positionSec: current.durationSec, completed: true };
+  upsertProgress(db, updated);
+  return updated;
+}
+
+export function continueWatching(db: DatabaseSync, profileId: string, limit = 20): Progress[] {
+  const rows = db
+    .prepare(
+      `SELECT * FROM progress
+        WHERE profile_id = ? AND completed = 0 AND position_sec > 0
+        ORDER BY updated_at DESC
+        LIMIT ?`,
+    )
+    .all(profileId, limit);
+  return (rows as Record<string, unknown>[]).map(toProgress);
+}
