@@ -1,0 +1,24 @@
+{
+  "name": "streamlite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A tiny free-streaming app used as a playground for testing and tooling.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "workspaces": [
+    "packages/shared",
+    "services/catalog",
+    "services/accounts",
+    "services/playback"
+  ],
+  "scripts": {
+    "test:api": "node --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"services/*/test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.6.2"
+  }
+}
