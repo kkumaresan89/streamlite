@@ -6,3 +6,5 @@ export { Router } from './router.ts';
 export type { Context, Handler, Method } from './router.ts';
 export { createService, listen, shutdownOnSignal, REQUEST_ID_HEADER } from './service.ts';
 export { envFlag, envInt } from './env.ts';
+export { RATINGS, KIDS_MAX_RATING, isRating, ratingRank, isAllowed } from './ratings.ts';
+export type { Rating } from './ratings.ts';

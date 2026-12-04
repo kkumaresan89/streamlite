@@ -1,0 +1,12 @@
+{
+  "name": "@streamlite/catalog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Titles, home rows, search and episodes.",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.ts",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.ts\""
+  }
+}
