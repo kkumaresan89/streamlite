@@ -6,6 +6,8 @@ import { LoginPage } from './pages/LoginPage';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { SearchPage } from './pages/SearchPage';
 import { TitlePage } from './pages/TitlePage';
+import { WatchlistPage } from './pages/WatchlistPage';
+import { WatchPage } from './pages/WatchPage';
 import { useSession } from './session';
 
 function RequireProfile({ children }: { children: ReactNode }) {
@@ -23,6 +25,8 @@ export function App() {
       <Route path="/" element={<RequireProfile><HomePage /></RequireProfile>} />
       <Route path="/search" element={<RequireProfile><SearchPage /></RequireProfile>} />
       <Route path="/title/:id" element={<RequireProfile><TitlePage /></RequireProfile>} />
+      <Route path="/watch/:titleId" element={<RequireProfile><WatchPage /></RequireProfile>} />
+      <Route path="/watchlist" element={<RequireProfile><WatchlistPage /></RequireProfile>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

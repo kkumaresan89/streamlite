@@ -313,3 +313,7 @@ select {
 .player-controls input[type='range'] {
   flex: 1;
 }
+
+.player-wrap h1 {
+  font-size: 22px;
+}
