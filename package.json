@@ -10,6 +10,7 @@
   },
   "workspaces": [
     "apps/web",
+    "e2e",
     "packages/shared",
     "services/catalog",
     "services/accounts",
@@ -20,6 +21,7 @@
     "dev:services": "node scripts/dev.ts --services-only",
     "build": "npm run build --workspace @streamlite/web",
     "test:api": "node --disable-warning=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"services/*/test/*.test.ts\"",
+    "test:e2e": "npm test --workspace @streamlite/e2e",
     "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspace @streamlite/web"
   },
   "devDependencies": {
