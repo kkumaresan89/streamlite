@@ -1,0 +1,8 @@
+{
+  "name": "@streamlite/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny zero-dependency HTTP helpers shared by the StreamLite services.",
+  "exports": "./src/index.ts"
+}
