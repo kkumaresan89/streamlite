@@ -1,8 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { Layout } from './components/Layout';
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilesPage } from './pages/ProfilesPage';
+import { SearchPage } from './pages/SearchPage';
+import { TitlePage } from './pages/TitlePage';
 import { useSession } from './session';
 
 function RequireProfile({ children }: { children: ReactNode }) {
@@ -12,16 +15,14 @@ function RequireProfile({ children }: { children: ReactNode }) {
   return <Layout>{children}</Layout>;
 }
 
-function Placeholder() {
-  return <p>Coming soon.</p>;
-}
-
 export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/profiles" element={<ProfilesPage />} />
-      <Route path="/" element={<RequireProfile><Placeholder /></RequireProfile>} />
+      <Route path="/" element={<RequireProfile><HomePage /></RequireProfile>} />
+      <Route path="/search" element={<RequireProfile><SearchPage /></RequireProfile>} />
+      <Route path="/title/:id" element={<RequireProfile><TitlePage /></RequireProfile>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
