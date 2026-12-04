@@ -9,6 +9,7 @@
     "node": ">=22.18.0"
   },
   "workspaces": [
+    "apps/web",
     "packages/shared",
     "services/catalog",
     "services/accounts",
